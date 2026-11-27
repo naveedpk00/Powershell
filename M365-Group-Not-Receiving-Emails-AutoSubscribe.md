@@ -22,7 +22,7 @@ On the affected group:
 ## Fix
 
 1. Connect to Exchange Online.
-2. Export members who are not subscribers (`Get-GroupSubscriptionGap.ps1`).
+2. Export members who are not subscribers .
 
  ```powershell
    # Check the current state before changing anything
@@ -36,10 +36,10 @@ On the affected group:
      Select DisplayName,PrimarySmtpAddress | Export-Csv .\AllStaff_NotSubscribed.csv -NoTypeInformation
 ```
 
-3. Enable auto-subscribe for future members and Subscribe existing members, **excluding service and non-person accounts** (`Set-GroupSubscriptions.ps1`):
+3. Enable auto-subscribe for future members and Subscribe existing members, **excluding service and non-person accounts** :
 
   ```
-$g = "AllStaff@DDCDolphin.onmicrosoft.com"
+$g = "AllStaff@xyz.com"
 $exclude = "SAP.OCR@xyz.com","Tr@xyz.com","Business.systems@xyz.com"
 
 $toAdd = Import-Csv .\AllStaff_NotSubscribed.csv |
