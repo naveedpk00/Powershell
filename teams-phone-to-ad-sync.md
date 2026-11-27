@@ -69,7 +69,7 @@ Get-CsPhoneNumberAssignment -Identity "user@yourdomain.com"
 Get-CsOnlineUser | Select-Object DisplayName, UserPrincipalName, LineURI
 ```
 
-`LineURI` is the number as Teams stores it, for example `tel:+441234567890` or `tel:+441234567890;ext=1234`.
+`LineURI` is the number as Teams stores it, for example `tel:+64xxxxxxxxxx` or `tel:+64xxxxxxxxxxx0;ext=1234`.
 
 ### Export to CSV
 
@@ -96,8 +96,8 @@ Get-CsOnlineUser |
 
 ```csv
 "UserPrincipalName","LineURI"
-"jsmith","+441234567890"
-"adoe","+441234567891"
+"jsmith","+64xxxxxxxxxxxx"
+"adoe","+64xxxxxxxxxxxxxxxx"
 ```
 
 ## Stage 2: Write the numbers to Active Directory
