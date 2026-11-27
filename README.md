@@ -64,4 +64,19 @@ Add-UnifiedGroupLinks $g -LinkType Subscribers -Links $toAdd
 
 - `AutoSubscribeNewMembers` only applies to members added **after** it is enabled. Existing members must be subscribed separately.
 - For dynamic groups, Entra membership changes can take up to about 2 hours to appear in the group. Verify auto-subscribe with a real joiner.
-- Users can still choose **Stop following** in Outlook. If delivery must
+- Users can still choose **Stop following** in Outlook. If delivery must be guaranteed, run the gap/fix script on a schedule (for example, an Azure Automation runbook).
+- If staff must *always* receive mail with no opt-out, an **Exchange Dynamic Distribution Group** is the better object for broadcast-only mail.
+- Review the dynamic membership rule so it excludes service, shared and system mailboxes.
+- If `Install-Module` fails without admin rights, use `Install-Module ExchangeOnlineManagement -Scope CurrentUser`.
+
+## Requirements
+
+- ExchangeOnlineManagement PowerShell module
+- Exchange Administrator (or equivalent) role
+
+## References
+
+- [Manage a group in the Microsoft 365 admin center](https://learn.microsoft.com/en-us/microsoft-365/admin/create-groups/manage-groups)
+- [Microsoft 365 Groups tasks (troubleshooting)](https://learn.microsoft.com/en-us/troubleshoot/exchange/groups-and-distribution-lists/o365-group-tasks)
+- [Set-UnifiedGroup](https://learn.microsoft.com/en-us/powershell/module/exchange/set-unifiedgroup)
+- [Add-UnifiedGroupLinks](https://learn.microsoft.com/en-us/powershell/module/exchange/add-unifiedgrouplinks)
