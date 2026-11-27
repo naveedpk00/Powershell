@@ -4,7 +4,7 @@ PowerShell scripts that read Microsoft Teams phone number assignments and write 
 
 Use this when Teams is the source of truth for phone numbers, but AD, address books, or other systems still read `telephoneNumber` from AD.
 
-## How it works
+## How it works 
 
 ```
 Microsoft Teams (Get-CsOnlineUser)
