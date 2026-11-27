@@ -23,19 +23,35 @@ On the affected group:
 
 1. Connect to Exchange Online.
 2. Export members who are not subscribers (`Get-GroupSubscriptionGap.ps1`).
-3. Enable auto-subscribe for future members:
 
-   ```powershell
-   Set-UnifiedGroup -Identity $Group -AutoSubscribeNewMembers:$true
-   ```
+ ```powershell
+   # Check the current state before changing anything
+   $g = "AllStaff@xyz.com"
+   Get-UnifiedGroup $g | fl DisplayName,AutoSubscribeNewMembers,SubscriptionEnabled,HiddenFromExchangeClientsEnabled,AccessType,RequireSenderAuthenticationEnabled,EmailAddresses
 
-4. Subscribe existing members, **excluding service and non-person accounts** (`Set-GroupSubscriptions.ps1`):
+   $members = Get-UnifiedGroupLinks $g -LinkType Members -ResultSize Unlimited
+   $subs    = Get-UnifiedGroupLinks $g -LinkType Subscribers -ResultSize Unlimited
+   "Members: $($members.Count)  Subscribers: $($subs.Count)"
+   $members | Where-Object { $_.PrimarySmtpAddress -notin $subs.PrimarySmtpAddress } |
+     Select DisplayName,PrimarySmtpAddress | Export-Csv .\AllStaff_NotSubscribed.csv -NoTypeInformation
+```
 
-   ```powershell
-   Add-UnifiedGroupLinks -Identity $Group -LinkType Subscribers -Links $toAdd
-   ```
+3. Enable auto-subscribe for future members and Subscribe existing members, **excluding service and non-person accounts** (`Set-GroupSubscriptions.ps1`):
 
-5. Re-run the gap report. Only the excluded accounts should remain unsubscribed.
+  ```
+$g = "AllStaff@DDCDolphin.onmicrosoft.com"
+$exclude = "SAP.OCR@xyz.com","Tr@xyz.com","Business.systems@xyz.com"
+
+$toAdd = Import-Csv .\AllStaff_NotSubscribed.csv |
+  Where-Object { $_.PrimarySmtpAddress -notin $exclude } |
+  Select-Object -ExpandProperty PrimarySmtpAddress   # 68 users
+
+Set-UnifiedGroup $g -AutoSubscribeNewMembers:$true
+Add-UnifiedGroupLinks $g -LinkType Subscribers -Links $toAdd
+
+```
+
+4. Re-run the gap report. Only the excluded accounts should remain unsubscribed.
 
 ## Verification
 
