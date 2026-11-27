@@ -1,2 +1,51 @@
-# Powershell
-Powershell
+# M365 Group members not receiving group emails in their inbox
+
+Fix for a Microsoft 365 Group (dynamic membership) where emails sent to the group reached the group mailbox but most members never saw them in their personal inbox.
+
+## Issue
+
+- An "All Staff" Microsoft 365 Group with **dynamic membership** (Entra ID rule) was used for company-wide communications from management and HR.
+- Emails were delivered to the **group mailbox** successfully. This was not a mail flow problem.
+- Only members who regularly opened the group in Outlook saw new messages. Non-office staff, mostly on mobile, missed them.
+- Asking users to enable **Follow in Inbox** gave inconsistent results across New and Classic Outlook, because it depended on each user changing the setting themselves.
+
+## Root cause
+
+A Microsoft 365 Group is **not** a distribution list. Members only receive a copy of group conversations in their personal inbox if they are **subscribers** of the group.
+
+On the affected group:
+
+- `AutoSubscribeNewMembers` was **False**, so members added by the dynamic rule were never subscribed.
+- 71 of 112 members (about 63%) were not subscribed, including the group owner and regular senders.
+- The dynamic membership rule also included **service accounts** (for example an OCR processing mailbox), which should not receive all-staff mail.
+
+## Fix
+
+1. Connect to Exchange Online.
+2. Export members who are not subscribers (`Get-GroupSubscriptionGap.ps1`).
+3. Enable auto-subscribe for future members:
+
+   ```powershell
+   Set-UnifiedGroup -Identity $Group -AutoSubscribeNewMembers:$true
+   ```
+
+4. Subscribe existing members, **excluding service and non-person accounts** (`Set-GroupSubscriptions.ps1`):
+
+   ```powershell
+   Add-UnifiedGroupLinks -Identity $Group -LinkType Subscribers -Links $toAdd
+   ```
+
+5. Re-run the gap report. Only the excluded accounts should remain unsubscribed.
+
+## Verification
+
+- `Get-UnifiedGroup $Group | fl AutoSubscribeNewMembers` returns `True`.
+- The subscriber count equals the member count minus the excluded accounts.
+- Send a test email to the group and confirm it arrives in the inbox of previously affected users. Check the Focused Inbox **Other** tab too.
+- Confirm the **next new starter** added by the dynamic rule appears as a subscriber.
+
+## Notes and gotchas
+
+- `AutoSubscribeNewMembers` only applies to members added **after** it is enabled. Existing members must be subscribed separately.
+- For dynamic groups, Entra membership changes can take up to about 2 hours to appear in the group. Verify auto-subscribe with a real joiner.
+- Users can still choose **Stop following** in Outlook. If delivery must
